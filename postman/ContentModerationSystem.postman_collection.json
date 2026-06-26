@@ -1,0 +1,285 @@
+{
+	"info": {
+		"_postman_id": "8f8b0561-12c8-4dfd-b4cb-45672ab180b6",
+		"name": "Content Moderation System API",
+		"description": "Postman collection for testing the Intelligent Content Moderation System Backend endpoints in Phase 1.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"moderator_test\",\n  \"email\": \"moderator_test@example.com\",\n  \"password\": \"securePassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registers a new user with moderator role. Registration always forces the role to 'moderator' to prevent privilege escalation."
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"if (response.success && response.data && response.data.token) {",
+									"    pm.collectionVariables.set(\"authToken\", response.data.token);",
+									"    console.log(\"Auth Token extracted and set successfully.\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"moderator_test@example.com\",\n  \"password\": \"securePassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Logs in the user and extracts the returned JWT token to set as {{authToken}} for subsequent requests."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Content",
+			"item": [
+				{
+					"name": "Submit Content",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"This is an example submission containing text content for real-time model analysis.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/content/submit",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"content",
+								"submit"
+							]
+						},
+						"description": "Submits text content. The Express app calls the FastAPI model service, updates DB records, runs auto-flagging rules, and returns the result."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Content List",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/content?status=pending&page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"content"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "pending"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Retrieves a paginated list of submitted contents, optionally filtered by status."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Content Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/content/replace_with_submitted_content_id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"content",
+								"replace_with_submitted_content_id"
+							]
+						},
+						"description": "Gets details of a single content submission, populated with submitter info and the moderation verdict."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Content Status (Admin Only)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"approved\",\n  \"notes\": \"Manually audited and approved. Content is clean.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/content/replace_with_submitted_content_id/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"content",
+								"replace_with_submitted_content_id",
+								"status"
+							]
+						},
+						"description": "Allows administrators to override moderation status and record notes. Triggers ReviewLog creation and syncs FlaggedContent state."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Moderation",
+			"item": [
+				{
+					"name": "Get Moderation Results",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/moderation/results?prediction=Safe&minConfidence=80&page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"moderation",
+								"results"
+							],
+							"query": [
+								{
+									"key": "prediction",
+									"value": "Safe"
+								},
+								{
+									"key": "minConfidence",
+									"value": "80"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Retrieves paginated moderation results, filtered by prediction label and minimum confidence threshold."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000/api",
+			"type": "string"
+		},
+		{
+			"key": "authToken",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
