@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "8f8b0561-12c8-4dfd-b4cb-45672ab180b6",
 		"name": "Content Moderation System API",
-		"description": "Postman collection for testing the Intelligent Content Moderation System Backend endpoints in Phase 1.",
+		"description": "Postman collection for testing the Intelligent Content Moderation System Backend endpoints in Phase 1 and Phase 2.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -264,6 +264,488 @@
 							]
 						},
 						"description": "Retrieves paginated moderation results, filtered by prediction label and minimum confidence threshold."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Moderation Review",
+			"item": [
+				{
+					"name": "Get Flagged Content",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/moderation/flagged?riskLevel=HIGH&page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"moderation",
+								"flagged"
+							],
+							"query": [
+								{
+									"key": "riskLevel",
+									"value": "HIGH"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Retrieves a paginated list of flagged content, optionally filtered by risk level."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Review History",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/moderation/history?page=1&limit=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"moderation",
+								"history"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Retrieves paginated logs of manually audited content submissions."
+					},
+					"response": []
+				},
+				{
+					"name": "Approve Content",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notes\": \"This content has been manually verified as safe.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/moderation/replace_with_submitted_content_id/approve",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"moderation",
+								"replace_with_submitted_content_id",
+								"approve"
+							]
+						},
+						"description": "Manually approves a flagged submission, changing status to approved and notifying the submitter user."
+					},
+					"response": []
+				},
+				{
+					"name": "Reject Content",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Toxic\",\n  \"notes\": \"Manually rejected for excessive toxic language.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/moderation/replace_with_submitted_content_id/reject",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"moderation",
+								"replace_with_submitted_content_id",
+								"reject"
+							]
+						},
+						"description": "Manually rejects a flagged submission, logging the reason/notes, updating user violation counters, and notifying the submitter."
+					},
+					"response": []
+				},
+				{
+					"name": "Escalate Content",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Borderline Case\",\n  \"notes\": \"Requires senior administration review.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/moderation/replace_with_submitted_content_id/escalate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"moderation",
+								"replace_with_submitted_content_id",
+								"escalate"
+							]
+						},
+						"description": "Escalates a submission for senior admin review, raising an admin notification alert."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Analytics",
+			"item": [
+				{
+					"name": "Get Dashboard Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/analytics/dashboard",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"analytics",
+								"dashboard"
+							]
+						},
+						"description": "Returns stats summary including statuses counts, average confidence, and most common category."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Trends",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/analytics/trends?period=daily&days=30",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"analytics",
+								"trends"
+							],
+							"query": [
+								{
+									"key": "period",
+									"value": "daily"
+								},
+								{
+									"key": "days",
+									"value": "30"
+								}
+							]
+						},
+						"description": "Returns time-bucketed trends with total counts, flagged counts, and detection rates."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Categories Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/analytics/categories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"analytics",
+								"categories"
+							]
+						},
+						"description": "Returns predicted category distribution percentages including Safe, Offensive, Toxic, Hate Speech, and Spam."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Users Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/analytics/users?limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"analytics",
+								"users"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Returns lists of top violators, repeat offenders, and most active submitters."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reports",
+			"item": [
+				{
+					"name": "Get Summary (JSON)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reports/summary?format=json&startDate=2026-06-01&endDate=2026-06-30",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reports",
+								"summary"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								},
+								{
+									"key": "startDate",
+									"value": "2026-06-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2026-06-30"
+								}
+							]
+						},
+						"description": "Generates a detailed administrative audit summary report in JSON format."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Summary (CSV)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reports/summary?format=csv&startDate=2026-06-01&endDate=2026-06-30",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reports",
+								"summary"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "csv"
+								},
+								{
+									"key": "startDate",
+									"value": "2026-06-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2026-06-30"
+								}
+							]
+						},
+						"description": "Downloads the compiled summary report as a formatted CSV attachment."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"item": [
+				{
+					"name": "Get Notifications List",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/notifications?page=1&limit=20&isRead=false",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "20"
+								},
+								{
+									"key": "isRead",
+									"value": "false"
+								}
+							]
+						},
+						"description": "Gets the paginated notifications list for the logged-in user."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark All Read",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/read-all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"read-all"
+							]
+						},
+						"description": "Bulk updates all unread notifications of the user to read."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Read",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/replace_with_notification_id/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"replace_with_notification_id",
+								"read"
+							]
+						},
+						"description": "Marks a single notification as read if owned by the user."
 					},
 					"response": []
 				}

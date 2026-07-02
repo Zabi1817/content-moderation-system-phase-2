@@ -27,6 +27,21 @@ const moderationResultSchema = new mongoose.Schema(
       type: String,
       default: 'linear_svm_v1',
     },
+    keywordScore: {
+      type: Number,
+      default: 0,
+    },
+    severityScore: {
+      type: Number,
+      default: 0,
+      min: [0, 'Severity score cannot be less than 0'],
+      max: [100, 'Severity score cannot exceed 100'],
+    },
+    riskLevel: {
+      type: String,
+      enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+      default: 'LOW',
+    },
     evaluatedAt: {
       type: Date,
       default: Date.now,
@@ -34,5 +49,10 @@ const moderationResultSchema = new mongoose.Schema(
   }
 );
 
+// Indexes for performance
+moderationResultSchema.index({ prediction: 1 });
+moderationResultSchema.index({ riskLevel: 1 });
+
 const ModerationResult = mongoose.model('ModerationResult', moderationResultSchema);
 module.exports = ModerationResult;
+

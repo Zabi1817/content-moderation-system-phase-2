@@ -63,18 +63,8 @@ def predict(text: str) -> dict:
     # 1. Transform text via TF-IDF vectorizer
     X_tfidf = tfidf.transform([text])
 
-    print("=" * 80)
-    print("INPUT:", text)
-    print("NON-ZERO FEATURES:", X_tfidf.nnz)
-    print("FEATURE SHAPE:", X_tfidf.shape)
-
     y_pred = best_model.predict(X_tfidf)[0]
     y_probs = best_model.predict_proba(X_tfidf)[0]
-
-    print("MODEL CLASSES:", best_model.classes_)
-    print("RAW PROBABILITIES:", y_probs)
-    print("PREDICTION:", y_pred)
-    print("=" * 80)
 
     classes = best_model.classes_
 

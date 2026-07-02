@@ -30,6 +30,20 @@ const userSchema = new mongoose.Schema(
       enum: ['admin', 'moderator'],
       default: 'moderator',
     },
+    numberOfViolations: {
+      type: Number,
+      default: 0,
+    },
+    lastViolation: {
+      type: Date,
+      default: null,
+    },
+    accountRiskScore: {
+      type: Number,
+      default: 0,
+      min: [0, 'Account risk score cannot be less than 0'],
+      max: [100, 'Account risk score cannot exceed 100'],
+    },
     createdAt: {
       type: Date,
       default: Date.now,
@@ -41,19 +55,18 @@ const userSchema = new mongoose.Schema(
 );
 
 // Hash the password pre-save if it is modified or new
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
   const user = this;
   if (!user.isModified('password')) {
-    return next();
+    return;
   }
 
   try {
     const salt = await bcrypt.genSalt(10);
     const hash = await bcrypt.hash(user.password, salt);
     user.password = hash;
-    next();
   } catch (error) {
-    next(error);
+    throw error;
   }
 });
 
@@ -71,5 +84,10 @@ userSchema.set('toJSON', {
   },
 });
 
+// Indexes for performance
+userSchema.index({ accountRiskScore: 1 });
+userSchema.index({ numberOfViolations: 1 });
+
 const User = mongoose.model('User', userSchema);
 module.exports = User;
+

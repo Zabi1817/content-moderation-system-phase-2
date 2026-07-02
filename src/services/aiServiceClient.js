@@ -23,7 +23,6 @@ async function getModerationPrediction(text) {
   try {
     const url = `${env.aiServiceUrl}/predict`;
     
-    console.log(`[TEMP LOG] Payload sent to FastAPI:`, JSON.stringify({ text }));
     console.log(`Calling AI Service at: ${url} (Timeout: ${env.aiServiceTimeoutMs}ms)`);
     
     const response = await axios.post(
@@ -37,7 +36,6 @@ async function getModerationPrediction(text) {
       }
     );
 
-    console.log(`[TEMP LOG] Raw FastAPI response:`, JSON.stringify(response.data));
     const { prediction, confidence, class_probabilities } = response.data;
 
     return {

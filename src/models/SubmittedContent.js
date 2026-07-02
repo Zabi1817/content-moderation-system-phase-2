@@ -16,8 +16,25 @@ const submittedContentSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['pending', 'approved', 'rejected', 'flagged'],
+      enum: ['pending', 'approved', 'rejected', 'flagged', 'escalated'],
       default: 'pending',
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    reviewDate: {
+      type: Date,
+      default: null,
+    },
+    reviewNotes: {
+      type: String,
+      default: '',
+    },
+    reviewReason: {
+      type: String,
+      default: '',
     },
     createdAt: {
       type: Date,
@@ -47,6 +64,11 @@ submittedContentSchema.virtual('moderationResult', {
   foreignField: 'content',
   justOne: true,
 });
+
+// Indexes for performance
+submittedContentSchema.index({ status: 1 });
+submittedContentSchema.index({ createdAt: 1 });
+submittedContentSchema.index({ submittedBy: 1, createdAt: 1 });
 
 const SubmittedContent = mongoose.model('SubmittedContent', submittedContentSchema);
 module.exports = SubmittedContent;

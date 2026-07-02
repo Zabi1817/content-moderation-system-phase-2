@@ -49,9 +49,7 @@ def get_prediction(request: PredictRequest):
     Returns prediction classification, confidence, and class probabilities.
     """
     try:
-        print(f"[TEMP LOG] FastAPI /predict received request.text: '{request.text}'")
         prediction_result = predictor.predict(request.text)
-        print(f"[TEMP LOG] FastAPI prediction result: {prediction_result}")
         return prediction_result
     except ModelNotLoadedError as e:
         raise HTTPException(

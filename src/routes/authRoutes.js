@@ -34,7 +34,8 @@ const router = express.Router();
  *               password:
  *                 type: string
  *                 minLength: 8
- *                 example: securePassword123
+ *                 description: Must be at least 8 characters long, containing at least one uppercase letter, one lowercase letter, one number, and one special character.
+ *                 example: SecureP@ss123
  *     responses:
  *       201:
  *         description: User registered successfully

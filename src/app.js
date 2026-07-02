@@ -1,6 +1,9 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const mongoSanitize = require('express-mongo-sanitize');
+const xss = require('xss-clean');
+const hpp = require('hpp');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./docs/swagger');
 
@@ -16,6 +19,9 @@ const ApiError = require('./utils/ApiError');
 const authRoutes = require('./routes/authRoutes');
 const contentRoutes = require('./routes/contentRoutes');
 const moderationRoutes = require('./routes/moderationRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
 
@@ -27,6 +33,15 @@ app.use(cors());
 
 // Parse JSON request body with max limit
 app.use(express.json({ limit: '10kb' }));
+
+// Prevent MongoDB operator injection
+app.use(mongoSanitize());
+
+// Prevent XSS attacks
+app.use(xss());
+
+// Prevent HTTP parameter pollution
+app.use(hpp());
 
 // Apply rate limiting to all API routes
 app.use('/api', apiLimiter);
@@ -47,6 +62,9 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/moderation', moderationRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Catch-all route handler for undefined endpoints (returns 404 ApiError)
 app.all('*', (req, res, next) => {

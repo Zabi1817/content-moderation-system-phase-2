@@ -28,4 +28,11 @@ module.exports = {
   aiServiceTimeoutMs: parseInt(process.env.AI_SERVICE_TIMEOUT_MS, 10) || 10000,
   rateLimitWindowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS, 10) || 900000,
   rateLimitMaxRequests: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS, 10) || 100,
+  emailEnabled: process.env.EMAIL_ENABLED === 'true',
+  emailHost: process.env.EMAIL_HOST,
+  emailPort: parseInt(process.env.EMAIL_PORT, 10) || 587,
+  emailUser: process.env.EMAIL_USER,
+  emailPassword: process.env.EMAIL_PASSWORD,
+  emailFrom: process.env.EMAIL_FROM || 'noreply@moderation.com',
 };
+
